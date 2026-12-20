@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- landscape player: artwork on the left, controls on the right -->
+    <bool name="player_two_pane">false</bool>
+</resources>

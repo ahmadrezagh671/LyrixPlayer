@@ -1,12 +1,15 @@
 package com.ahmadrezagh671.lyrixplayer;
 
 import java.util.List;
+import com.ahmadrezagh671.lyrixplayer.utilities.LandscapePlayerLayout;
 import com.ahmadrezagh671.lyrixplayer.utilities.SongDeletion;
 import android.os.Bundle;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.transition.AutoTransition;
 import android.transition.Fade;
+import android.transition.Transition;
 import android.transition.TransitionManager;
 import android.view.View;
 import android.widget.ImageButton;
@@ -97,6 +100,8 @@ public class PlayerActivity extends AppCompatActivity {
     private LyricsRepository lyricsRepository;
     private SongDeleter songDeleter;
     private LyricsPanel lyricsPanel;
+    /** Landscape only (null in portrait). */
+    private LandscapePlayerLayout landscapeLayout;
     private ActivityResultLauncher<String[]> importLyricsLauncher;
     private Lyrics lyrics;
     private String lyricsRequestedFor;
@@ -170,7 +175,8 @@ public class PlayerActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_player);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.layoutPlayerRoot), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            Insets systemBars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
@@ -199,6 +205,9 @@ public class PlayerActivity extends AppCompatActivity {
         songDeleter.restoreState(savedInstanceState);
 
         findViews();
+        if (getResources().getBoolean(R.bool.player_two_pane)) {
+            landscapeLayout = new LandscapePlayerLayout(this);
+        }
         lyricsPanel = new LyricsPanel(rvLyrics, findViewById(R.id.lyricHelper));
         initClicks();
 
@@ -455,9 +464,13 @@ public class PlayerActivity extends AppCompatActivity {
         ibLyrics.setSelected(visible);
 
         if (animate) {
-            Fade fade = new Fade();
-            fade.setDuration(200);
-            TransitionManager.beginDelayedTransition(findViewById(R.id.layoutPlayerRoot), fade);
+            // landscape also moves the controls, so it needs a transition that animates bounds
+            Transition transition = landscapeLayout != null ? new AutoTransition() : new Fade();
+            transition.setDuration(200);
+            TransitionManager.beginDelayedTransition(findViewById(R.id.layoutPlayerRoot), transition);
+        }
+        if (landscapeLayout != null) {
+            landscapeLayout.show(visible);
         }
         layoutLyrics.setVisibility(visible ? View.VISIBLE : View.GONE);
         ibLyricsSource.setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
