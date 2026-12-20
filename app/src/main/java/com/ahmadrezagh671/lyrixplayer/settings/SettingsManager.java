@@ -22,6 +22,7 @@ public final class SettingsManager {
     private static final String KEY_LYRICS_SOURCE_ORDER = "lyrics_source_order";
     private static final String KEY_ONLY_MUSIC = "only_music";
     private static final String KEY_WEAK_NETWORK = "weak_network_mode";
+    private static final String KEY_LYRIC_HELPER = "lyric_helper";
     private static final String KEY_LAST_TAB = "last_tab";
     private static final String KEY_LAST_FOLDER = "last_folder_path";
     private static final String KEY_FOLDER_SORT_OPTION = "folder_sort_option";
@@ -99,6 +100,18 @@ public final class SettingsManager {
 
     public void setWeakNetworkMode(boolean enabled) {
         prefs.edit().putBoolean(KEY_WEAK_NETWORK, enabled).apply();
+    }
+
+    /**
+     * true = the lyric helper bar (seek hint, line loop) is always shown under synced lyrics.
+     * false (default) = it only appears while a line loop started by a long press is running.
+     */
+    public boolean isLyricHelperEnabled() {
+        return prefs.getBoolean(KEY_LYRIC_HELPER, false);
+    }
+
+    public void setLyricHelperEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_LYRIC_HELPER, enabled).apply();
     }
 
     // Song list order (All files tab)

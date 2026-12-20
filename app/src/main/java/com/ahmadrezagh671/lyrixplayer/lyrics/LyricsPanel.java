@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.ahmadrezagh671.lyrixplayer.R;
 import com.ahmadrezagh671.lyrixplayer.adapters.LyricsAdapter;
+import com.ahmadrezagh671.lyrixplayer.settings.SettingsManager;
 import com.ahmadrezagh671.lyrixplayer.utilities.PlayerUtils;
 import com.google.android.material.button.MaterialButton;
 
@@ -26,7 +27,7 @@ public final class LyricsPanel implements LyricsAdapter.Listener {
     private final RecyclerView list;
     private final LinearLayoutManager layout;
     private final LyricsAdapter adapter = new LyricsAdapter(this);
-    private final View practice;
+    private final View helper;
     private final TextView action;
     private final TextView range;
     private final MaterialButton toggle;
@@ -38,12 +39,12 @@ public final class LyricsPanel implements LyricsAdapter.Listener {
     private Lyrics.Phrase loop;
     private int pass;
 
-    public LyricsPanel(RecyclerView list, View practice) {
+    public LyricsPanel(RecyclerView list, View helper) {
         this.list = list;
-        this.practice = practice;
-        action = practice.findViewById(R.id.tvPracticeAction);
-        range = practice.findViewById(R.id.tvPracticeRange);
-        toggle = practice.findViewById(R.id.btnLoopLine);
+        this.helper = helper;
+        action = helper.findViewById(R.id.tvHelperAction);
+        range = helper.findViewById(R.id.tvHelperRange);
+        toggle = helper.findViewById(R.id.btnLoopLine);
         toggle.setOnClickListener(v -> {
             if (loop != null) {
                 stopLoop();
@@ -91,7 +92,8 @@ public final class LyricsPanel implements LyricsAdapter.Listener {
         activeLine = -1;
         loop = null;
         boolean visible = player != null && lyrics != null && lyrics.synced;
-        practice.setVisibility(visible ? View.VISIBLE : View.GONE);
+        // Loop was just cleared, so with "Lyric helper" off the bar stays hidden for now.
+        helper.setVisibility(visible && helperAlwaysOn() ? View.VISIBLE : View.GONE);
         if (visible) {
             list.post(() -> sync(true));
         }
@@ -190,13 +192,35 @@ public final class LyricsPanel implements LyricsAdapter.Listener {
         }
     }
 
+    /** Settings > Lyric helper. Read each time, so a change applies when the screen reopens. */
+    private boolean helperAlwaysOn() {
+        return SettingsManager.get(list.getContext()).isLyricHelperEnabled();
+    }
+
     public void updateControls() {
         if (player == null || lyrics == null || !lyrics.synced) {
+            helper.setVisibility(View.GONE);
             return;
         }
         long duration = player.getDuration();
         if (loop != null && (!canSeek() || (duration > 0 && loop.endMs >= duration))) {
             loop = null;
+        }
+        // Helper off: show the bar only for the length of a line loop, then hide it again.
+        boolean show = loop != null || helperAlwaysOn();
+        boolean wasShown = helper.getVisibility() == View.VISIBLE;
+        helper.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show != wasShown && activeLine >= 0) {
+            // The list got taller or shorter; keep the active line in the middle.
+            final int index = activeLine;
+            list.post(() -> {
+                if (player != null && index == activeLine) {
+                    center(index);
+                }
+            });
+        }
+        if (!show) {
+            return;
         }
         Lyrics.Phrase phrase = loop != null ? loop : lyrics.phraseAt(activeLine, duration);
         if (loop != null) {

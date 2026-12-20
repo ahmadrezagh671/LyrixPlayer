@@ -186,7 +186,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
-        <include layout="@layout/view_lyric_practice" />
+        <include layout="@layout/view_lyric_helper" />
 
         <TextView
             android:id="@+id/tvTitle"

@@ -49,6 +49,8 @@ public class SettingsActivity extends AppCompatActivity {
                 settings.isOnlyMusic(), settings::setOnlyMusic);
         bindSwitchRow(R.id.layoutWeakNetwork, R.id.swWeakNetwork,
                 settings.isWeakNetworkMode(), settings::setWeakNetworkMode);
+        bindSwitchRow(R.id.layoutLyricHelper, R.id.swLyricHelper,
+                settings.isLyricHelperEnabled(), settings::setLyricHelperEnabled);
         bindSwitchRow(R.id.layoutFolderSubfolders, R.id.swFolderSubfolders,
                 settings.isFolderPlaySubfolders(), settings::setFolderPlaySubfolders);
 

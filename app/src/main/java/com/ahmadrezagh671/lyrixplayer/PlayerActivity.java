@@ -199,7 +199,7 @@ public class PlayerActivity extends AppCompatActivity {
         songDeleter.restoreState(savedInstanceState);
 
         findViews();
-        lyricsPanel = new LyricsPanel(rvLyrics, findViewById(R.id.lyricPractice));
+        lyricsPanel = new LyricsPanel(rvLyrics, findViewById(R.id.lyricHelper));
         initClicks();
 
         boolean showLyrics = savedInstanceState != null

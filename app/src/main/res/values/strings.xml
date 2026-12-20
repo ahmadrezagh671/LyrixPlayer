@@ -148,6 +148,8 @@
     <string name="lyrics_source_desc_lrclib">Synced · online</string>
     <string name="lyrics_source_desc_lyricsovh">Plain text · online</string>
     <string name="settings_weak_network_desc">Wait longer for online lyrics</string>
+    <string name="settings_lyric_helper_title">Lyric helper</string>
+    <string name="settings_lyric_helper_desc">Always show the helper bar under synced lyrics. When off, it only appears while you loop a line (hold a line) and hides when the loop ends.</string>
     <string name="settings_clear_cache_title">Clear lyrics cache</string>
     <string name="settings_clear_cache_size">Downloaded lyrics use %1$s. Lyrics you imported are kept.</string>
     <string name="settings_clear_cache_empty">No downloaded lyrics. Lyrics you imported are kept.</string>
