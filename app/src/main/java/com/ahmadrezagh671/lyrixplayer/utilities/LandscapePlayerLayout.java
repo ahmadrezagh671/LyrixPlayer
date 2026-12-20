@@ -7,21 +7,20 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.widget.TextView;
 
+import java.util.function.BooleanSupplier;
+
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.constraintlayout.widget.ConstraintSet;
 
 import com.ahmadrezagh671.lyrixplayer.R;
 
 /**
- * Landscape player. Switches between
+ * Landscape player layout.
  * <ul>
- *   <li>lyrics closed: artwork on the left half, title and controls on the right half</li>
- *   <li>lyrics open: lyrics on the whole screen, controls shrink to a small floating bar;
- *       after {@link #IDLE_HIDE_MS} without a touch the controls fade out until the next touch</li>
+ *   <li>Lyrics closed: artwork on the left, title and controls on the right.</li>
+ *   <li>Lyrics open: lyrics fill the screen and the controls become a small floating bar.
+ *       The bar fades out after {@link #IDLE_HIDE_MS} without a touch, if {@code canHide} allows it.</li>
  * </ul>
- * "Closed" is whatever layout-land/activity_player.xml describes; "open" comes from the two
- * constraints_player_* layouts. Visibility of views that PlayerActivity and LyricsPanel manage
- * themselves is never touched here.
  */
 public final class LandscapePlayerLayout {
 
@@ -35,7 +34,14 @@ public final class LandscapePlayerLayout {
     private final View helper;
     private final TextView songTitle;
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable hideControls = () -> setControlsShown(false, true);
+    private BooleanSupplier canHide;
+    private final Runnable hideControls = () -> {
+        if (canHide.getAsBoolean()) {
+            setControlsShown(false, true);
+        } else {
+            restartIdleTimer();
+        }
+    };
 
     private final ConstraintSet rootClosed = new ConstraintSet();
     private final ConstraintSet rootOpen = new ConstraintSet();
@@ -45,10 +51,15 @@ public final class LandscapePlayerLayout {
     private boolean lyricsOpen;
     private boolean controlsShown = true;
     private boolean fingerDown;
-    private boolean swallowing;
 
-    /** Call while the lyrics are closed, right after the layout was inflated. */
-    public LandscapePlayerLayout(Activity activity) {
+    /**
+     * Call while the lyrics are closed, right after the layout was inflated.
+     *
+     * @param canHide asked when the idle time is over: false keeps the controls on screen
+     *                (music paused, a line is looping, ...) and the timer starts over
+     */
+    public LandscapePlayerLayout(Activity activity, BooleanSupplier canHide) {
+        this.canHide = canHide;
         root = activity.findViewById(R.id.layoutPlayerRoot);
         bar = activity.findViewById(R.id.layoutBottom);
         topBar = activity.findViewById(R.id.layoutTopBar);
@@ -87,30 +98,33 @@ public final class LandscapePlayerLayout {
     }
 
     /**
-     * Feed every touch of the screen in here (before it is dispatched to the views).
-     *
-     * @return true when the touch only woke up the hidden controls and must not reach the lyrics
+     * Feed every touch of the screen in here. The touch itself is never held back: a drag on the
+     * hidden controls scrolls the lyrics as usual, and the controls come back right after it.
      */
-    public boolean onTouch(MotionEvent event) {
+    public void onTouch(MotionEvent event) {
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 fingerDown = true;
                 handler.removeCallbacks(hideControls);
-                swallowing = lyricsOpen && !controlsShown;
-                if (swallowing) {
-                    setControlsShown(true, true);
+                if (lyricsOpen && !controlsShown) {
+                    // after this touch was dispatched, so it can't press a button that just reappeared
+                    handler.post(() -> setControlsShown(true, true));
                 }
-                return swallowing;
+                break;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
-                boolean wasSwallowing = swallowing;
                 fingerDown = false;
-                swallowing = false;
                 restartIdleTimer();
-                return wasSwallowing;
+                break;
             default:
-                return swallowing;
+                break;
         }
+    }
+
+    /** Show the controls and start the idle time over (music paused, resumed or changed). */
+    public void wake() {
+        setControlsShown(true, true);
+        restartIdleTimer();
     }
 
     /** The screen left the foreground: no timer, and the controls are back when it returns. */

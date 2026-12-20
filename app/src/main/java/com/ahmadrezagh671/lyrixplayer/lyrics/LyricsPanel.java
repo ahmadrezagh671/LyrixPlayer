@@ -192,6 +192,10 @@ public final class LyricsPanel implements LyricsAdapter.Listener {
         }
     }
 
+    public boolean isLooping() {
+        return loop != null;
+    }
+
     /** Settings > Lyric helper. Read each time, so a change applies when the screen reopens. */
     private boolean helperAlwaysOn() {
         return SettingsManager.get(list.getContext()).isLyricHelperEnabled();

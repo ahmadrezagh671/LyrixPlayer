@@ -151,6 +151,10 @@ public class PlayerActivity extends AppCompatActivity {
             if (seek) {
                 updateProgress(); // The regular progress tick is stopped while paused.
             }
+            if (landscapeLayout != null && events.containsAny(
+                    Player.EVENT_IS_PLAYING_CHANGED, Player.EVENT_MEDIA_ITEM_TRANSITION)) {
+                landscapeLayout.wake();
+            }
             if (seek || events.containsAny(Player.EVENT_IS_PLAYING_CHANGED,
                     Player.EVENT_PLAYBACK_PARAMETERS_CHANGED, Player.EVENT_MEDIA_ITEM_TRANSITION)) {
                 lyricsPanel.sync(seek);
@@ -209,7 +213,7 @@ public class PlayerActivity extends AppCompatActivity {
 
         findViews();
         if (getResources().getBoolean(R.bool.player_two_pane)) {
-            landscapeLayout = new LandscapePlayerLayout(this);
+            landscapeLayout = new LandscapePlayerLayout(this, this::canHideControls);
         }
         lyricsPanel = new LyricsPanel(rvLyrics, findViewById(R.id.lyricHelper));
         initClicks();
@@ -257,8 +261,8 @@ public class PlayerActivity extends AppCompatActivity {
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
-        if (landscapeLayout != null && landscapeLayout.onTouch(event)) {
-            return true;
+        if (landscapeLayout != null) {
+            landscapeLayout.onTouch(event);
         }
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
@@ -302,6 +306,11 @@ public class PlayerActivity extends AppCompatActivity {
         float dy = event.getRawY() - pullStartY;
         float dx = Math.abs(event.getRawX() - pullStartX);
         return dy > PULL_DOWN_DP * getResources().getDisplayMetrics().density && dy > 2 * dx;
+    }
+
+    /** Landscape lyrics hide their controls only while music plays and no line is looping. */
+    private boolean canHideControls() {
+        return boundPlayer != null && boundPlayer.isPlaying() && !lyricsPanel.isLooping();
     }
 
     private void leave() {
