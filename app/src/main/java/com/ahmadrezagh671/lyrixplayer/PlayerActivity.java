@@ -257,6 +257,9 @@ public class PlayerActivity extends AppCompatActivity {
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
+        if (landscapeLayout != null && landscapeLayout.onTouch(event)) {
+            return true;
+        }
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 pullStartX = event.getRawX();
@@ -397,6 +400,9 @@ public class PlayerActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         started = true;
+        if (landscapeLayout != null) {
+            landscapeLayout.resumeAutoHide();
+        }
         connection.runWhenReady(player -> {
             if (started) {
                 bindPlayer(player);
@@ -407,6 +413,9 @@ public class PlayerActivity extends AppCompatActivity {
     @Override
     protected void onStop() {
         started = false;
+        if (landscapeLayout != null) {
+            landscapeLayout.pauseAutoHide();
+        }
         handler.removeCallbacks(progressTick);
         lyricsPanel.setPlayer(null);
         handler.removeCallbacks(leaveIfStillEmpty);
