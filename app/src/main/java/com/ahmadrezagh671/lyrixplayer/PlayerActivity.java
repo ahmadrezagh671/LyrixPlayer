@@ -11,6 +11,8 @@ import android.transition.AutoTransition;
 import android.transition.Fade;
 import android.transition.Transition;
 import android.transition.TransitionManager;
+import android.graphics.Rect;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -77,6 +79,7 @@ public class PlayerActivity extends AppCompatActivity {
     private TextView tvLyricsMessage;
     private View btnRetryLyrics;
     private View btnImportLyrics;
+    private View layoutTopBar;
     private TextView tvTopTitle;
     private TextView tvTitle;
     private TextView tvArtist;
@@ -226,6 +229,7 @@ public class PlayerActivity extends AppCompatActivity {
         tvLyricsMessage = findViewById(R.id.tvLyricsMessage);
         btnRetryLyrics = findViewById(R.id.btnRetryLyrics);
         btnImportLyrics = findViewById(R.id.btnImportLyrics);
+        layoutTopBar = findViewById(R.id.layoutTopBar);
         tvTopTitle = findViewById(R.id.tvTopTitle);
         tvTitle = findViewById(R.id.tvTitle);
         tvArtist = findViewById(R.id.tvArtist);
@@ -245,6 +249,58 @@ public class PlayerActivity extends AppCompatActivity {
      * notification while the app was closed), open the main screen first so the app
      * doesn't just disappear.
      */
+    // Pulling down from the top bar closes the player.
+    private static final int PULL_DOWN_DP = 64;
+    private float pullStartX;
+    private float pullStartY;
+    private boolean pullTracking;
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                pullStartX = event.getRawX();
+                pullStartY = event.getRawY();
+                pullTracking = isInTopArea(pullStartX, pullStartY);
+                break;
+            case MotionEvent.ACTION_MOVE:
+                if (pullTracking && isPullDown(event)) {
+                    pullTracking = false;
+                    // whatever was pressed (a button, say) must not fire on release
+                    MotionEvent cancel = MotionEvent.obtain(event);
+                    cancel.setAction(MotionEvent.ACTION_CANCEL);
+                    super.dispatchTouchEvent(cancel);
+                    cancel.recycle();
+                    leave();
+                    return true;
+                }
+                break;
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                pullTracking = false;
+                break;
+            default:
+                break;
+        }
+        return super.dispatchTouchEvent(event);
+    }
+
+    /** The top bar and the strip above it, but not the artwork next to it in landscape. */
+    private boolean isInTopArea(float rawX, float rawY) {
+        Rect bar = new Rect();
+        if (!layoutTopBar.getGlobalVisibleRect(bar)) {
+            return false;
+        }
+        bar.top = 0;
+        return bar.contains((int) rawX, (int) rawY);
+    }
+
+    private boolean isPullDown(MotionEvent event) {
+        float dy = event.getRawY() - pullStartY;
+        float dx = Math.abs(event.getRawX() - pullStartX);
+        return dy > PULL_DOWN_DP * getResources().getDisplayMetrics().density && dy > 2 * dx;
+    }
+
     private void leave() {
         if (isTaskRoot()) {
             startActivity(new Intent(this, MainActivity.class));
@@ -392,7 +448,11 @@ public class PlayerActivity extends AppCompatActivity {
         handler.removeCallbacks(leaveIfStillEmpty);
 
         MediaMetadata metadata = item.mediaMetadata;
-        tvTitle.setText(PlayerUtils.displayTitle(this, metadata));
+        CharSequence title = PlayerUtils.displayTitle(this, metadata);
+        tvTitle.setText(title);
+        if (landscapeLayout != null) {
+            landscapeLayout.setSongTitle(title);
+        }
         tvArtist.setText(PlayerUtils.displayArtist(this, metadata));
 
         boolean songChanged = shownItem == null || !item.mediaId.equals(shownItem.mediaId);

@@ -134,6 +134,19 @@
             android:layout_width="96dp"
             android:layout_height="48dp" />
 
+        <!-- only while the lyrics are open; short, so a long title can't push the buttons away -->
+        <TextView
+            android:id="@+id/tvTopSong"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:maxWidth="140dp"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="?attr/colorOnSurface"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/tvTopTitle"
             android:layout_width="0dp"
