@@ -1,6 +1,7 @@
 package com.ahmadrezagh671.lyrixplayer;
 
 import java.util.List;
+import com.ahmadrezagh671.lyrixplayer.settings.SettingsManager;
 import com.ahmadrezagh671.lyrixplayer.utilities.LandscapePlayerLayout;
 import com.ahmadrezagh671.lyrixplayer.utilities.SongDeletion;
 import android.os.Bundle;
@@ -308,9 +309,15 @@ public class PlayerActivity extends AppCompatActivity {
         return dy > PULL_DOWN_DP * getResources().getDisplayMetrics().density && dy > 2 * dx;
     }
 
-    /** Landscape lyrics hide their controls only while music plays and no line is looping. */
+    /**
+     * Landscape lyrics hide their controls only when the setting is on, the lyrics are on screen
+     * (not loading or missing), music plays and no line is looping.
+     */
     private boolean canHideControls() {
-        return boundPlayer != null && boundPlayer.isPlaying() && !lyricsPanel.isLooping();
+        return SettingsManager.get(this).isLyricsAutoHideEnabled()
+                && rvLyrics.getVisibility() == View.VISIBLE
+                && boundPlayer != null && boundPlayer.isPlaying()
+                && !lyricsPanel.isLooping();
     }
 
     private void leave() {

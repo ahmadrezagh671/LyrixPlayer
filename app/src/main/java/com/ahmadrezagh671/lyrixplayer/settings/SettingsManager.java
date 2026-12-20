@@ -23,6 +23,7 @@ public final class SettingsManager {
     private static final String KEY_ONLY_MUSIC = "only_music";
     private static final String KEY_WEAK_NETWORK = "weak_network_mode";
     private static final String KEY_LYRIC_HELPER = "lyric_helper";
+    private static final String KEY_LYRICS_AUTO_HIDE = "lyrics_auto_hide";
     private static final String KEY_LAST_TAB = "last_tab";
     private static final String KEY_LAST_FOLDER = "last_folder_path";
     private static final String KEY_FOLDER_SORT_OPTION = "folder_sort_option";
@@ -112,6 +113,15 @@ public final class SettingsManager {
 
     public void setLyricHelperEnabled(boolean enabled) {
         prefs.edit().putBoolean(KEY_LYRIC_HELPER, enabled).apply();
+    }
+
+    /** Landscape lyrics: hide the player controls after a few seconds without a touch. */
+    public boolean isLyricsAutoHideEnabled() {
+        return prefs.getBoolean(KEY_LYRICS_AUTO_HIDE, true);
+    }
+
+    public void setLyricsAutoHideEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_LYRICS_AUTO_HIDE, enabled).apply();
     }
 
     // Song list order (All files tab)
