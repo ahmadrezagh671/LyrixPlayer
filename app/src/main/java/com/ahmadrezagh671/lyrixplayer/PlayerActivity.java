@@ -80,7 +80,6 @@ public class PlayerActivity extends AppCompatActivity {
     private TextView tvLyricsMessage;
     private View btnRetryLyrics;
     private View btnImportLyrics;
-    private View layoutTopBar;
     private TextView tvTopTitle;
     private TextView tvTitle;
     private TextView tvArtist;
@@ -234,7 +233,6 @@ public class PlayerActivity extends AppCompatActivity {
         tvLyricsMessage = findViewById(R.id.tvLyricsMessage);
         btnRetryLyrics = findViewById(R.id.btnRetryLyrics);
         btnImportLyrics = findViewById(R.id.btnImportLyrics);
-        layoutTopBar = findViewById(R.id.layoutTopBar);
         tvTopTitle = findViewById(R.id.tvTopTitle);
         tvTitle = findViewById(R.id.tvTitle);
         tvArtist = findViewById(R.id.tvArtist);
@@ -254,7 +252,7 @@ public class PlayerActivity extends AppCompatActivity {
      * notification while the app was closed), open the main screen first so the app
      * doesn't just disappear.
      */
-    // Pulling down from the top bar closes the player.
+    // Portrait, lyrics closed: pulling down from anywhere in the top half closes the player.
     private static final int PULL_DOWN_DP = 64;
     private float pullStartX;
     private float pullStartY;
@@ -269,7 +267,7 @@ public class PlayerActivity extends AppCompatActivity {
             case MotionEvent.ACTION_DOWN:
                 pullStartX = event.getRawX();
                 pullStartY = event.getRawY();
-                pullTracking = isInTopArea(pullStartX, pullStartY);
+                pullTracking = canPullDown() && isInTopHalf(pullStartX, pullStartY);
                 break;
             case MotionEvent.ACTION_MOVE:
                 if (pullTracking && isPullDown(event)) {
@@ -293,14 +291,19 @@ public class PlayerActivity extends AppCompatActivity {
         return super.dispatchTouchEvent(event);
     }
 
-    /** The top bar and the strip above it, but not the artwork next to it in landscape. */
-    private boolean isInTopArea(float rawX, float rawY) {
-        Rect bar = new Rect();
-        if (!layoutTopBar.getGlobalVisibleRect(bar)) {
+    /** Not in landscape, and not over the lyrics: there the same drag scrolls the list. */
+    private boolean canPullDown() {
+        return landscapeLayout == null && !lyricsVisible;
+    }
+
+    /** The top half of the screen, except the seek bar. */
+    private boolean isInTopHalf(float rawX, float rawY) {
+        if (rawY >= getResources().getDisplayMetrics().heightPixels / 2f) {
             return false;
         }
-        bar.top = 0;
-        return bar.contains((int) rawX, (int) rawY);
+        Rect seekBarArea = new Rect();
+        return !(seekBar.getGlobalVisibleRect(seekBarArea)
+                && seekBarArea.contains((int) rawX, (int) rawY));
     }
 
     private boolean isPullDown(MotionEvent event) {
@@ -332,6 +335,10 @@ public class PlayerActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
+                if (lyricsVisible) {
+                    setLyricsVisible(false, true);
+                    return;
+                }
                 leave();
             }
         });
