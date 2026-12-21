@@ -7,6 +7,12 @@
         android:id="@+id/menuSleepTimer"
         android:title="@string/menu_sleep_timer" />
     <item
+        android:id="@+id/menuLyricHelper"
+        android:title="@string/menu_show_lyric_helper" />
+    <item
+        android:id="@+id/menuSettings"
+        android:title="@string/menu_settings" />
+    <item
         android:id="@+id/menuSongDetails"
         android:title="@string/song_details" />
     <item

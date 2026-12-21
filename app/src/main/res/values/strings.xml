@@ -102,6 +102,8 @@
 
     <!-- sleep timer -->
     <string name="menu_sleep_timer">Sleep timer</string>
+    <string name="menu_show_lyric_helper">Show lyric helper</string>
+    <string name="menu_hide_lyric_helper">Hide lyric helper</string>
     <string name="notification_shuffle_on">Turn shuffle on</string>
     <string name="notification_shuffle_off">Turn shuffle off</string>
     <string name="notification_repeat_all">Repeat all</string>

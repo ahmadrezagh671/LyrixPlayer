@@ -733,9 +733,19 @@ public class PlayerActivity extends AppCompatActivity {
             menu.getMenu().findItem(R.id.menuSleepTimer)
                     .setTitle(getString(R.string.menu_sleep_timer) + " \u00b7 " + timerStatus);
         }
+        SettingsManager settings = SettingsManager.get(this);
+        menu.getMenu().findItem(R.id.menuLyricHelper).setTitle(settings.isLyricHelperEnabled()
+                ? R.string.menu_hide_lyric_helper : R.string.menu_show_lyric_helper);
         menu.setOnMenuItemClickListener(menuItem -> {
             int id = menuItem.getItemId();
-            if (id == R.id.menuAddToPlaylist) {
+            if (id == R.id.menuLyricHelper) {
+                settings.setLyricHelperEnabled(!settings.isLyricHelperEnabled());
+                lyricsPanel.updateControls();
+                return true;
+            } else if (id == R.id.menuSettings) {
+                startActivity(new Intent(this, SettingsActivity.class));
+                return true;
+            } else if (id == R.id.menuAddToPlaylist) {
                 PlaylistDialogs.showAddToPlaylist(this, songId);
                 return true;
             } else if (id == R.id.menuSleepTimer) {
